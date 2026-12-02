@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HLI Accreditation Flows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: one process map per object and stage, for devs, QA and HEC validators
+   IDEA the SRS flow sheets: each action box with the person who does it right underneath
+   PICTURE one continuous top-to-bottom flowchart; side branches for loops; outcomes fan out at the end
+   COLOUR stone ground, black ink; actor pills: brick applicant, black HEC, blue committees, ochre leadership
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk
+   LAYOUT pickers and three facts on top, the chart centred below; the card opens beside the clicked box */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--alt:light-dark(#f4f2ee,#1d1b18);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5c564f,#a8a199);--rule:light-dark(#cfc9c1,#3a3530);--hli:light-dark(#c8371e,#b5432f);--hec:light-dark(#141210,#4a4540);--com:light-dark(#2f5d8a,#3b6d9c);--lead:light-dark(#9a6a00,#8a6410);--ok:light-dark(#1f7a3a,#6fcf8a);--no:light-dark(#b3261e,#f28b82);--warn:light-dark(#b26a00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band0{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
+.lead{margin:0 0 16px;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px}
+.pick>span{font-weight:700;font-size:14px;width:60px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+button:focus-visible,g:focus-visible{outline:3px solid var(--hli);outline-offset:2px}
+#ttl{font-size:clamp(22px,3vw,30px);font-weight:800;margin:18px 0 6px;letter-spacing:-.01em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:0 0 12px}
+.facts div{background:var(--panel);padding:9px 14px;font-size:15px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:0 0 10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;padding:1px 9px;border-radius:11px;color:#fff;font-weight:700;font-size:12px}
+.chartbox{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
+svg{display:block;margin:0 auto;font-family:inherit}
+.band.b1{fill:var(--panel)}.band.b2{fill:var(--alt)}
+.phn{font-size:12px;font-weight:700;fill:var(--mute)}
+.ed{fill:none;stroke:var(--mute);stroke-width:1.5}.ed.dsh{stroke-dasharray:5 4}.ah{fill:var(--mute)}
+.el{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.nd{cursor:pointer}
+.nd rect,.nd polygon{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+.nd text{font-size:13.5px;fill:var(--ink)}
+.nd.k-dec polygon{stroke-width:2.2}
+.nd.k-opt rect{stroke-dasharray:6 4}
+.nd.k-ok rect{stroke:var(--ok);fill:color-mix(in srgb,var(--ok) 14%,var(--panel));stroke-width:2}
+.nd.k-no rect{stroke:var(--no);fill:color-mix(in srgb,var(--no) 14%,var(--panel));stroke-width:2}
+.nd.k-warn rect{stroke:var(--warn);fill:color-mix(in srgb,var(--warn) 16%,var(--panel));stroke-width:2}
+.nd text.b{font-weight:700}
+.nd:hover rect,.nd:hover polygon,.nd.on rect,.nd.on polygon{stroke:var(--hli);stroke-width:2.8}
+.num{fill:var(--ink)}.nd text.numt{fill:var(--bg);font-size:12px;font-weight:800}
+.pill text{fill:#fff;font-size:12px;font-weight:700}
+.goto{cursor:pointer}.goto rect{fill:var(--ink)}.goto text{fill:var(--bg);font-size:13px;font-weight:700}
+#pop{position:fixed;z-index:20;width:330px;max-height:min(430px,80vh);overflow-y:auto;background:var(--panel);border:1.5px solid var(--ink);border-radius:10px;padding:10px 14px 14px;font-size:14.5px;line-height:1.45;box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)}
+#pop.sheet{left:0!important;right:0;bottom:0;top:auto!important;width:100%;max-height:60vh;border-radius:12px 12px 0 0}
+.ph1{display:flex;align-items:center;gap:8px}
+.chip{font-size:12px;font-weight:700;color:#fff;border-radius:20px;padding:2px 10px}
+.x{margin-left:auto;width:36px;height:36px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer;flex:none}
+#pop h3{margin:6px 0 2px;font-size:16.5px;line-height:1.25}
+#pop h4{margin:10px 0 2px;font-size:13px;color:var(--mute)}
+#pop ul{margin:0;padding-left:18px}#pop li{margin:2px 0}
+#pop p{margin:0}
+#pop details{border:1px solid var(--rule);border-radius:6px;margin:4px 0;background:var(--alt)}
+#pop summary{cursor:pointer;padding:6px 8px;font-weight:700;font-size:13.5px}
+#pop details ul{padding:0 10px 8px 26px;font-size:13.5px}
+.res{border-left:3px solid var(--ok);padding:3px 8px;background:var(--alt)}
+@media(max-width:640px){.pick>span{width:auto}}
+</style>
+</head>
+<body>
+<main class="band0"><div class="wrap">
+<h1>HLI accreditation flows</h1>
+<p class="lead">One flowchart per object and stage. Each box is an action; the coloured label under it is who does it. Click any box for a short explanation.</p>
+<div class="pick"><span>Object</span><div class="seg" id="objs"></div></div>
+<div class="pick"><span>Stage</span><div class="seg" id="stages"></div></div>
+<div id="ttl"></div>
+<div class="facts" id="facts"></div>
+<div class="legend"><span><b class="sw" style="background:var(--hli)">Applicant</b></span><span><b class="sw" style="background:var(--hec)">HEC staff</b></span><span><b class="sw" style="background:var(--com)">Committee</b></span><span><b class="sw" style="background:var(--lead)">Leadership</b></span><span>◇ decision</span><span>Dashed box: optional or loop · Dashed arrow: goes back</span></div>
+<div class="chartbox" id="chart"></div>
+</div></main>
+<div id="pop" role="dialog" aria-label="Step details" hidden></div>
+<script>
+{
+const DECL=['Truthfulness and accuracy','Ownership and governance','Institutional status and authority','Compliance with national laws and HEC requirements','Authority to submit (signed by the authorised representative)'];
+const PDECL=['Truthfulness and accuracy','Program readiness and institutional support','RQF and regulatory alignment','Compliance','Authority to submit'];
+const RESP=['Summary of previous recommendations and conditions (pre-filled by RHEMIS)','Actions taken and outcomes achieved, with evidence','Status, plans and timelines for items still in progress'];
+const S={
+inst_ati:[
+['Section 1 – Institutional profile',['Legal name','Declared institutional type','Mission, vision, values','Location(s) and delivery modes','Strategic intent, intended programme choice and rationale','Alignment with national priorities','Authorised representative']],
+['Std 1 – Legal status and ownership',['Statement of proposed institutional category and rationale','Proposed organisational structure / organogram','Concept paper on governance and management model','Draft founding documents, statutes, charter / articles (where available)','Description of ownership, governance and reporting relationships','Preliminary development plan (establishment pathway)']],
+['Std 2 – Mission and institutional concept',['Mission, vision and values statement','Statement of intended institutional type and rationale','Institutional concept paper','Strategic plan (draft / preliminary)','Business development plan','Needs assessment / market analysis / feasibility study','Statement of alignment with national priorities']],
+['Std 3 – Academic orientation and programme intentions',['Statement of intended academic fields','List of proposed programmes (titles only)','Academic development plan (priorities and sequencing)','Rationale for programme selection','Evidence of learner / workforce / labour-market demand','Description of intended delivery modes']],
+['Std 4 – Financial capacity',['Evidence of available capital / financial resources','Preliminary budget for the development period','Business development plan','Financial projections (establishment period)','Evidence of committed / anticipated funding','Investor / founder / sponsor information','Financial risk assessment and mitigation','How resources support development and education']],
+['Std 5 – Site and infrastructure feasibility',['Description of proposed site or digital delivery model','Draft lease / ownership / MoU / letter of intent for the site','Description of LMS, student-support and digital platforms','Preliminary infrastructure development plan','Concept campus layout / facility plan / digital architecture','How infrastructure supports academic activities','Awareness of accessibility, safety and regulatory requirements']],
+['Section 3 – Declarations (signed)',['Truthfulness and accuracy','Ownership and governance information','Institutional intent and development','Compliance with national laws and HEC requirements','Authority to submit (signed by the authorised representative)']]],
+inst_acc:[
+['Section 1 – Institutional profile',['Legal name','Institutional type','Mission, vision, values','Location(s) and delivery modes','Strategic intent, intended programmes and rationale','Alignment with national priorities','Authorised representative']],
+['Std 1 – Governance and management',['Governance charter / statutes','Final composition and profiles of governing body (appointed)','Minutes of governing body meetings (establishment period)','Senior leadership organogram and CVs of appointed leaders','Conflict-of-interest policy and signed declarations','Approved strategic plan + monitoring / risk documents','HR policies (recruitment, induction, performance, PD, wellbeing, grievance)','Workforce plans']],
+['Std 2 – Institutional QA framework',['Approved institutional QA framework','QA policies and procedures (approval, monitoring, review, assessment, integrity)','ToR and membership of QA committees','Organogram of QA roles and reporting lines','Templates for programme approval, monitoring, review, assessment']],
+['Std 3 – Financial sustainability',['Financial governance policy, delegations, internal control framework','Approved multi-year financial plan and projections','Evidence of secured funding / capitalisation','First-year operating budget','Financial risk register and mitigation','Approved procurement policy and financial procedures','Financial reporting templates / systems']],
+['Std 4 – Teaching and learning',['Approved curricula (outcomes, module descriptors)','Curriculum mapping documents','Approved teaching and learning policy','Academic staff recruitment plan, JDs, qualification requirements','Academic staff PD plan','Learning resources plan (library, LMS)','Teaching-quality evaluation tools','Online / blended / AI-supported teaching and assessment policies']],
+['Std 5 – Infrastructure and learning resources',['Facilities plan and architectural layouts','Site readiness (occupancy certificate, lease, safety compliance)','ICT infrastructure plan (network, hardware, cybersecurity)','LMS configuration and access arrangements','Library plan incl. confirmed database licences','Accessibility plan (physical and digital)','Maintenance and upgrade schedules','Student access guides']],
+['Std 6 – Online and distance education (where appropriate)',['LMS configuration documentation','Licences / procurement for digital tools','Approved online assessment and integrity policy','Cybersecurity and data protection protocols','Digital accessibility plan','Technical support structure / helpdesk','Student onboarding materials','System testing / readiness reports']],
+['Std 7 – Student support and protection',['Approved student support framework','Academic advising model and staffing','Counselling and well-being policy','Disability and accessibility policy','Career services plan','Grievance and complaints policy','Safety and protection protocols','Teach-out and continuity plan','Student-facing guides']],
+['Std 8 – Stakeholder engagement',['Approved stakeholder engagement framework','External consultation and partnership policies','Evidence of initial stakeholder consultations','Employer / advisory feedback templates','Partnership management policy (due diligence)','Draft / confirmed MoUs or letters of intent','Work-integrated learning plan','Communication plan']],
+['Std 9 – Research and innovation (where appropriate)',['Approved research strategy','Research governance framework and ToR','Research ethics policy and procedures','Research staffing / supervision plan','Authorship, integrity and data-management policies','Ethics review / supervision templates','Planned research infrastructure','Research partnership policy']],
+['Std 10 – Partnerships and cross-border (where appropriate)',['Partnership governance framework','Due-diligence policy and tools','Partnership management policy','Draft / confirmed MoUs / agreements','Quality-equivalence policies','Student protection in partnerships','Public information policy']],
+['Std 11 – Data management and reporting',['Approved data governance framework','Information systems plan (SIS)','Data protection, privacy and security policies','Data validation and sign-off procedures','Regulatory reporting templates','KPI framework','Material change reporting policy','System readiness evidence']],
+['Std 12 – Award integrity and verification',['Award design and security features','Approved award issuance / verification / revocation policy','Digital verification system documentation','Records management and retention policy','Award approval / verification templates','Eligibility verification procedures','Records system readiness evidence']],
+['Section 3 – Declarations (signed)',DECL]],
+inst_ren:[
+['Section 1 – Institutional profile',['Legal name','Institutional type','Mission, vision, values','Location(s) and delivery modes','Authorised representative']],
+['Section 2 – Response to previous review findings',RESP],
+['Std 1 – Governance and management',['Governance charter / statutes','Composition and profiles of governing body','Governing body minutes for the review period','Leadership organogram and CVs','Conflict-of-interest policy and declarations','Strategic plan + monitoring / risk documents','Staff development, performance and workforce planning records','Staff wellbeing / retention / satisfaction reports']],
+['Std 2 – Institutional QA framework',['IQA framework','QA policies and procedures','QA unit structure and staffing','Programme review reports and follow-up','Monitoring data reports','Stakeholder feedback mechanisms and samples','QA evidence for virtual and AI-supported delivery']],
+['Std 3 – Financial sustainability',['Financial governance policies','Audited financial statements','Multi-year financial plans','Financial oversight reports','Internal control and risk documents','Budget allocation for academic delivery']],
+['Std 4 – Teaching and learning',['Curriculum design and review documents','Teaching and learning policies','Staff qualifications and development records','Learning resource inventories','Student feedback and peer review samples','Virtual Learning and AI compliance evidence']],
+['Std 5 – Infrastructure and learning resources',['Facilities inventory and floor plans','Library and digital resource inventories','ICT infrastructure documentation','LMS and online tool evidence','Assessment security technology evidence','Maintenance and accessibility plans']],
+['Std 6 – Online and distance education (where appropriate)',['LMS documentation and sample course shells','Inventory of online tools','Online assessment security evidence','Digital accessibility documentation','Technical support and maintenance plans','Digital library and remote access inventories','Monitoring and analytics reports']],
+['Std 7 – Student support and protection',['Advising and learning support policies','Counselling and well-being descriptions','Career services documentation','Disability support policies','Grievance and harassment prevention policies','Approved teach-out plans']],
+['Std 8 – Stakeholder engagement',['Stakeholder engagement policy','Lists of key partners','Evidence of stakeholder input into programmes','WIL agreements / partnership documentation','Consultation / survey / advisory records','Reports on use of feedback']],
+['Std 9 – Research and innovation (universities)',['Research strategy','Research governance and ethics policies','Ethics committee operations','Supervisor qualifications and workload','Research outputs (publications, grants)','Partnership and knowledge transfer documents','Research facilities inventories']],
+['Std 10 – Partnerships and cross-border (where appropriate)',['Partnership policies and governance','Due-diligence reports','Partnership agreements and MoUs','Partner recognition and QA status','QA reports on partner provision','Student protection and teach-out','Public information on partnerships']],
+['Std 11 – Data management and reporting',['Data governance policies','SIS documentation','Data integrity and verification procedures','Performance indicator reports','Material change procedures and recent submissions','Evidence of data use in decisions']],
+['Std 12 – Award integrity and verification',['Sample award templates with security features','Digital verification system documents','Records management and retention policies','Internal verification procedures','Replacement / correction / revocation procedures','Public information on verification']],
+['Section 3 – Declarations (signed)',DECL]],
+prog_ati:[
+['Section 1 – Institutional profile',['Legal name','Declared institutional type','Mission, vision, values','Location(s) and delivery modes','Strategic intent, intended programme and rationale','Alignment with national priorities','Authorised representative']],
+['Section 2 – Program description (max 1 page)',['Title, award, qualification level, duration','Delivery mode, field of study','Description, graduate outcomes, career pathways']],
+['Std 1 – Alignment with institutional type, mission and strategy',['Evidence of institutional approval / accreditation status / authority to deliver','Mission and strategic plan excerpts','Program concept paper','Academic portfolio overview','Qualification level and rationale','Narrative on relation to institutional priorities']],
+['Std 2 – Alignment with national priorities',['References to national strategies / sector plans','Workforce / skills / sector-needs analysis','Evidence of government / professional / sector engagement','Statement of contribution to national priorities','Socio-economic impact statement','Supporting research / policy references']],
+['Std 3 – Labour market alignment',['Labour market studies / sector analyses','Employment projections, vacancy or skills-gap data','Occupational and competency mapping','Graduate outcome and career pathway statement','Records of employer / industry / professional body consultations','Letters of support / advisory input','Concept paper linking demand to design']],
+['Std 4 – Financial feasibility',['Program-level budget (development and initial delivery)','Financial projections and assumptions','Resource and staffing estimates','Evidence of available / committed funding','Institutional financial capacity information','Resource requirements (facilities, equipment, technology)','Business case / feasibility analysis']],
+['Std 5 – Site, infrastructure and delivery mode',['Delivery mode rationale','Physical facilities / labs / specialist spaces required','Digital infrastructure and LMS required','Facilities and infrastructure summary','Preliminary resource / equipment requirements','Gap analysis and implementation plan','Evidence of access to specialised facilities']],
+['Section 4 – Declarations (signed)',['Truthfulness and accuracy','Institutional support and commitment (internally approved)','Alignment with mission and strategy','Compliance','Authority to submit']]],
+prog_acc:[
+['Section 1 – Program profile',['Institution legal name and type','Mission, vision, values','Location(s) and delivery mode(s)','Program title, award, qualification and RQF level','Duration, field of study','Authorised representative']],
+['Section 2 – Program description (max 1 page)',['Title, award, level, duration, delivery mode, field','Description, graduate outcomes, career pathways']],
+['Std 1 – Credential equivalence (RQF)',['Learning outcomes mapped to RQF descriptors','Credit volume and qualification structure','Qualification level assignment and rationale','Program specification','Curriculum mapping','Academic approval and review documentation','Senate / Academic Board approval minutes','Student-facing qualification information','Qualification benchmarking','IQA documentation']],
+['Std 2 – Program content',['Curriculum map (course to program outcomes)','Course outlines and syllabi','Reading lists','Benchmarking statements','Evidence of external input','Curriculum review and update processes']],
+['Std 3 – Admission, progression and graduation',['Admissions policy and entry requirements','Progression and assessment regulations','Graduation requirements (RQF)','Mapping to professional requirements','Student-facing information','Evidence of consistent application']],
+['Std 4 – Delivery and modality',['Teaching and learning strategy','Contact hour schedules and delivery mode','Assessment strategies and alignment','LMS documentation / screenshots','Assessment security and authentication','Staff training in online / blended delivery','Learning resources and student support']],
+['Std 5 – Capacity to deliver',['Staff CVs, contracts and staffing plan','Facility documentation (plans, safety, capacity)','Library and digital resource inventories','Program budget and financial plan','Operational systems and student support','Infrastructure readiness evidence']],
+['Std 6 – Research / capstone supervision (where relevant)',['Supervisor CVs and allocation plan','Research ethics policy and procedures','Capstone assessment criteria','Proposal / supervision templates','Supervisor training evidence']],
+['Std 7 – Assessment, moderation and integrity',['Assessment policy and program strategy','Sample assessment briefs and marking guides','Internal and external moderation procedures','Academic integrity policy and technologies','Secure assessment arrangements','Student-facing assessment information']],
+['Std 8 – Nomenclature and recognition',['Title and award nomenclature rationale','Program specification','Qualification approval documentation','RQF mapping','National / international benchmarking','Stakeholder / employer / external input','Progression and recognition pathways']],
+['Std 9 – Regulation and professional requirements (regulated professions)',['Outcomes mapped to regulatory competencies','Correspondence with regulators / professional bodies','Practicum / supervised practice arrangements','Graduation requirements vs regulation','Student information on licensure pathways']],
+['Std 10 – Program evaluation and QA',['Program evaluation procedures (IQAP)','Program QA schedule','External reviewer ToR and sample reports','Action plans and follow-up','Data collection tools','Integration with institutional IQA']],
+['Std 11 – Student protection and teach-out',['Student handbook excerpts','Grievance and appeals procedures','Approved teach-out plans','Student support services documentation','Student protection policies']],
+['Std 12 – Staff support and development',['Induction materials','Staff development plans','Training and PD policies','Workload allocation framework','Staff welfare policies','Mentoring arrangements','HR policies','IQA staff development','Workforce planning documentation']],
+['Std 13 – Cross-border / transnational (where relevant)',['Partnership agreements','Due-diligence reports (legal recognition, QA history)','Accreditation / recognition mapping','Equivalence documentation','Student-facing partnership information','Partner-site governance and monitoring']],
+['Section 4 – Declarations (signed)',PDECL]],
+prog_ren:[
+['Section 1 – Program profile',['Institution legal name and type','Mission, vision, values','Location(s) and delivery mode(s)','Program title, award, qualification and RQF level (locked)','Duration, field (locked)','Authorised representative']],
+['Section 2 – Program description (max 1 page)',['Title, award, level, duration, mode, field','Description, graduate outcomes, career pathways']],
+['Section 3 – Response to previous review findings',RESP],
+['Std 1 – Credential equivalence',['Current program specification','Current RQF mapping','Approved amendments in the review period','Senate / Academic Board approval records','Student-facing information','Program review reports','External review / benchmarking reports','Evidence of RQF compliance monitoring','Action plans and implementation']],
+['Std 2 – Program content',['Current specification and curriculum','Course outlines and curriculum maps','Curriculum review and approval records','External / examiner reports','Stakeholder input evidence','Learning materials and reading lists','Student performance and evaluation data','Action plans and improvements']],
+['Std 3 – Admission, progression and graduation',['Current policies and requirements','Student-facing information','Evidence of implementation','Progression, retention, completion and graduation data','Regulatory alignment records','Review reports and action plans']],
+['Std 4 – Delivery and modality',['Teaching and learning strategy','Delivery schedules and teaching plans','Student feedback and teaching evaluations','Peer review / observation reports','Improvements from reviews','Learning resource and support documentation','LMS usage reports','Virtual Learning and AI compliance']],
+['Std 5 – Capacity to deliver',['Staffing profiles, qualifications and workloads','Facility audits and compliance records','Library and digital inventories','Program budget and sustainability','Operational systems records','Maintenance and upgrade evidence','Review reports and action plans']],
+['Std 6 – Research / capstone supervision',['Supervisor profiles and allocations','Supervision workload records','Ethics policies and committee records','Project guidelines and criteria','Student guidance materials','Research completion data','Review reports and action plans']],
+['Std 7 – Assessment, moderation and integrity',['Assessment policy and strategy','Sample briefs, marking guides, rubrics','Moderation records','External examiner reports','Integrity policies and case records','Secure assessment documentation','Student-facing information','Review reports and action plans']],
+['Std 8 – Nomenclature and recognition',['Program specification','RQF mapping','Benchmarking','Stakeholder / external input','Progression and recognition pathways']],
+['Std 9 – Regulation and professional requirements',['Competency mapping','Regulator correspondence / reports','Practicum policies and documentation','Graduation requirements vs regulation','Student information on licensure','Review reports and action plans']],
+['Std 10 – Program evaluation and QA',['Evaluation procedures (IQAP)','Completed review cycle documentation','Performance and feedback data','External reviewer / benchmarking reports','Action plans and follow-up','IQA integration evidence']],
+['Std 11 – Student protection and teach-out',['Student handbook','Grievance and appeals policies','Support services documentation','Approved teach-out plans','Student feedback','Review reports and action plans']],
+['Std 12 – Staff support and development',['Induction materials and implementation evidence','Workload policies and records','Staff development and training records','Staff welfare documentation','Mentoring / succession planning evidence','Review reports and action plans']],
+['Std 13 – Cross-border / transnational',['Partnership agreements','Due-diligence documentation','Partner legal recognition and QA status','Equivalence documentation','Student-facing partnership information','Partner monitoring reports']],
+['Section 5 – Declarations (signed)',PDECL]]
+};
+const DC=['Signed declarations (wording set by HEC)'];
+const mk=(kind,prof)=>{const st=s=>['Standards – '+s,['Evidence against each HEC '+kind+' '+s+' standard','HEC has not yet supplied these standards; RHEMIS will list them here once they are configured']];return {ati:[prof,st('ATI'),['Declarations (signed)',DC]],acc:[prof,st('accreditation'),['Declarations (signed)',DC]],ren:[prof,['Response to previous review findings',RESP],st('accreditation'),['Declarations (signed)',DC]]}};
+const CAMP=mk('campus',['Campus profile',['Parent institution (fixed)','Campus name','Address and GPS','Ownership or lease','Programs intended at the campus']]);
+const LC=mk('learning centre',['Learning centre profile',['Operator and applicant type','Linked institution and link confirmation or authorisation letter','Centre name, address and GPS','Programs supported']]);
+const EC=mk('examination centre',['Examination centre profile',['Operator and applicant type','Linked institution and link confirmation or authorisation letter','Centre name, address and GPS','Examination scope and exam modes']]);
+
+/* ---------- Objects ---------- */
+const O={
+institution:{name:'Institution',code:'INST',
+ std:{ati:S.inst_ati,acc:S.inst_acc,ren:S.inst_ren},n:{ati:5,acc:12,ren:12},
+ pre:{ati:['Founders / legal owners identified','Institutional category chosen from the Institutional Classification Manual (sets GE or Polytechnics department)','Representative signed up on RHEMIS and verified with NIDA (no HEC approval needed)','No other open institutional ATI for this applicant'],
+      acc:['Valid institutional ATI (12 months, or extended)','Governing body and senior leaders appointed; policies approved; staff recruited','Facilities ready: occupancy certificate, lease, safety compliance','Systems ready: LMS, student information system, QA unit, award verification','No other open institutional accreditation case'],
+      ren:['Current institutional accreditation (valid up to 7 years), not expired','Apply before expiry: the process takes up to 6 months','Previous review reports, recommendations and conditions (pre-filled by RHEMIS)','Evidence from the review period: governing minutes, audited financial statements, QA and performance reports, action plans','No other open renewal case']},
+ val:{acc:'7 years (fixed)',ren:'7 years (fixed)'},cabinet:true,
+ after:{ati:['May set up governance, secure premises, recruit initial staff and develop policies','No advertising, marketing, enrolment or admission of students until accredited','Next: Institutional Accreditation','May start Program ATIs'],acc:['May operate as a higher education provider','Risk rating (Low / Medium / High) sets the level of HEC oversight','May apply for Program Accreditation; each program needs its own accreditation','Next: Institutional Renewal within 7 years'],ren:['Institution continues to operate','New risk rating and follow-up requirements','Two Low ratings in a row raise the Independent flag; two High ratings raise the increased-oversight flag','Next renewal within 7 years']},
+ extra:{ati:'Sign-up: the representative registers with national ID (NIDA) or passport, email and phone, and creates the proposed institution. If NIDA is down, the account is saved as Verification pending: drafting is allowed, submitting is not.'}},
+program:{name:'Program',code:'PROG',
+ std:{ati:S.prog_ati,acc:S.prog_acc,ren:S.prog_ren},n:{ati:5,acc:13,ren:13},
+ pre:{ati:['Institution holds a valid ATI or is accredited (or under renewal), and is not suspended','Program fits the institution mandate and RQF level','Program approved through internal institutional processes','Labour-market evidence and employer / industry consultation','No existing or open program with the same title, award and RQF level at the institution'],
+      acc:['Valid Program ATI (12 months, or extended)','Institution accredited (or under renewal)','Curriculum approved by Senate / Academic Board','RQF alignment (Ministerial Order 003/MINEDUC/2021)','Regulated professions: engagement with the regulator / professional body','Cross-border delivery: partner agreements and due diligence','Staff, facilities, LMS and resources ready'],
+      ren:['Current program accreditation (5 or 7 years), not expired','Institution accreditation valid (or under renewal)','Previous review findings and evidence of actions taken','Review-period data: progression, completion, graduation, moderation, external examiner reports, program reviews','Approved program changes (Senate / Academic Board)','Fee waived if the institution is Independent at submission']},
+ val:{acc:'5 or 7 years, proposed by the analyst, confirmed in the QAC decision report',ren:'5 or 7 years, as for accreditation'},cabinet:false,
+ after:{ati:['May finalise curriculum, staffing and resources and prepare for accreditation','No advertising, marketing, enrolment or admission until accredited','Next: Program Accreditation'],acc:['May advertise, enrol and deliver','Risk rating sets oversight and follow-up','Next: Program Renewal'],ren:['Program continues to be delivered','New risk rating and follow-up','Next renewal within the renewal cycle']}},
+campus:{name:'Campus',code:'CAMP',std:CAMP,n:{ati:'campus ATI',acc:'campus accreditation',ren:'campus accreditation'},
+ pre:{ati:['Parent institution accredited (or under renewal), not suspended','Not the main campus (covered by the institution accreditation)','No active or open campus of the institution at the same address','Campus standards configured by HEC'],acc:['Campus ATI valid','Institution accredited (or under renewal)','No open campus accreditation case'],ren:['Campus accreditation current, not expired','Institution accredited (or under renewal)','No open campus renewal case']},
+ val:{acc:'Fixed per type (configurable)',ren:'Fixed per type (configurable)'},cabinet:false,
+ after:{ati:['May prepare the site','No delivery at the campus until accredited','Next: Campus Accreditation'],acc:['Programs may list the campus as a delivery location','Next: Campus Renewal'],ren:['Campus continues','Next renewal per configured period']},
+ extra:{acc:'Site visit is mandatory and physical, at the campus address.'}},
+lc:{name:'Learning Centre',code:'LC',std:LC,n:{ati:'learning centre ATI',acc:'learning centre accreditation',ren:'learning centre accreditation'},
+ pre:{ati:['Applicant is one of: accredited Rwandan institution, foreign institution through a local partner, or individual / organisation','Linked to exactly one institution','Link confirmed in RHEMIS by the Rwandan institution\'s HLI rep, or a signed authorisation letter from the foreign institution','Rwandan linked institution accredited (or under renewal), not suspended','Learning centre standards configured by HEC'],acc:['Learning centre ATI valid','Link still confirmed','Linked Rwandan institution accredited','No open accreditation case'],ren:['Learning centre accreditation current','Link still confirmed','No open renewal case']},
+ val:{acc:'Fixed per type (configurable)',ren:'Fixed per type (configurable)'},cabinet:false,
+ after:{ati:['May prepare the centre','No operation until accredited'],acc:['Centre may operate for its linked institution'],ren:['Centre continues']},
+ extra:{ati:'Link confirmation: the applicant picks an accredited institution; that institution\'s HLI rep confirms or declines (reason). Submit stays blocked until confirmed. A foreign link needs a signed authorisation letter instead, checked by the analyst. Foreign-linked cases go to the default department set by the system admin.'}},
+ec:{name:'Exam Centre',code:'EC',std:EC,n:{ati:'examination centre ATI',acc:'examination centre accreditation',ren:'examination centre accreditation'},
+ pre:{ati:['Same applicant types and one-institution link as a learning centre','Link confirmed (or foreign authorisation letter)','Rwandan linked institution accredited, not suspended','Examination centre standards configured by HEC'],acc:['Examination centre ATI valid','Link still confirmed','Linked Rwandan institution accredited','No open accreditation case'],ren:['Examination centre accreditation current','Link still confirmed','No open renewal case']},
+ val:{acc:'Fixed per type (configurable)',ren:'Fixed per type (configurable)'},cabinet:false,
+ after:{ati:['May prepare the centre','No examinations until accredited'],acc:['Centre may run examinations within the approved scope and modes','Scope and modes printed on the letter and public register'],ren:['Centre continues']},
+ extra:{acc:'Site visit is mandatory and physical. The analyst completes an inspection checklist (rooms, equipment, exam-paper storage, CCTV where declared, records) before marking it Held.'}}
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GCOL={hli:'var(--hli)',hec:'var(--hec)',com:'var(--com)',lead:'var(--lead)'};
+const TOOL=['Each benchmark: Met (2), Substantially Met (1) or Not Met (0), with a comment','For each standard: strengths, weaknesses, suggestions and an overall rating','A final recommendation with its reason'];
+const A={rep:['HLI rep','hli'],link:['Linked institution (HLI rep)','hli'],ana:['Analyst','hec'],dm:['Division Manager','hec'],rc:['Review Committee','com'],erc:['ERC members','com'],lead:['ERC lead','com'],qac:['QAC members','com'],hod:['HOD','lead'],ddg:['DDG','lead'],dg:['DG','lead'],cab:['Minister / Cabinet','lead']};
+const nm=o=>o.name.toLowerCase();
+/* node: {id,t:label,a:actor,k:'step'|'dec'|'opt',n:note,ph:phase,go:main-edge label,br:{t,a,k,n,lab,back,ref}} */
+function ATI(o){
+ const inst=o.code==='INST',centre=o.code==='LC'||o.code==='EC';
+ const sn=typeof o.n.ati==='number'?o.n.ati+' ATI standards':'the HEC '+o.n.ati+' standards';
+ const L=[];
+ if(inst)L.push({id:'su',ph:'Apply',t:'Sign up and create the proposed institution',a:'rep',n:{does:['Register with national ID (checked with NIDA) or passport, email and phone','Create the proposed institution: legal name, founders','Pick the institution category; it decides whether GE or Polytechnics handles the case'],rules:['No HEC approval is needed to sign up','If NIDA is down, the account waits as "Verification pending": you can draft but not submit'],next:'Start the ATI application'}});
+ L.push({id:'st',ph:'Apply',t:'Start the '+nm(o)+' ATI application',a:'rep',n:{does:['Open New application and choose '+o.name+', then ATI','RHEMIS checks the conditions below before it creates the application'],need:{h:'Conditions to start',items:o.pre.ati},rules:['If a condition is not met, RHEMIS says which one and does not create the application','Only one open ATI per '+nm(o)],next:'A draft with its own reference number'}});
+ if(centre)L.push({id:'lk',ph:'Apply',t:'Linked institution confirms the link?',a:'link',k:'dec',go:'confirmed',n:{does:['The applicant picks one accredited institution and sends a link request','That institution\'s HLI rep confirms or declines (with a reason)','A foreign institution instead sends a signed authorisation letter, which the analyst checks'],rules:['The application cannot be submitted until the link is confirmed','One institution per centre'],next:'Confirmed: continue. Declined: pick another institution'},br:{t:'Pick another institution',a:'rep',k:'opt',lab:'declined',back:'lk',n:{does:['The applicant sees the reason and chooses another accredited institution'],next:'A new link request'}}});
+ L.push({id:'ev',ph:'Apply',t:'Fill the profile and upload evidence '+(typeof o.n.ati==='number'?'for ':'against ')+sn,a:'rep',n:{does:['Fill in the profile','Upload evidence under each standard; add a comment if something needs explaining'],stds:o.std.ati,rules:['At least one file per standard','Any file type; every file is virus-checked; a replaced file becomes a new version'],next:'The application is ready to submit'}});
+ L.push({id:'sb',ph:'Apply',t:'Sign the declarations, pay and submit',a:'rep',n:{does:['Upload the signed declarations and the proof of payment','Confirm the statement and submit'],rules:['Clicking twice still creates one submission','After submitting, the application is locked'],next:'A receipt with the reference by email and in RHEMIS'}});
+ L.push({id:'as',ph:'Intake',t:'Assign an analyst',a:'dm',n:{does:['Pick an analyst from the department who covers this field','May move the case to the other department, with a reason'],next:'The analyst and the applicant are notified'}});
+ L.push({id:'cc',ph:'Intake',t:'Payment and documents complete?',a:'ana',k:'dec',go:'yes',n:{does:['Check the proof of payment','Mark each standard Complete or Incomplete, with a reason for each Incomplete'],rules:['The analyst sets the due date for missing documents','The 2-month decision target starts when the application is complete','Nothing closes automatically; after the due date the analyst may extend it or close the case'],next:'Complete: the committee is assigned. Incomplete: back to the applicant'},br:{t:'Provide the missing documents by the due date',a:'rep',k:'opt',lab:'no',back:'cc',n:{does:['See the reason for each flagged standard','Update only those standards and resubmit'],next:'The analyst checks again'}}});
+ L.push({id:'rc',ph:'Committee review',t:'Assign the Review Committee',a:'dm',n:{does:['Choose the committee members (at least 3)','Each member accepts and declares any conflict of interest'],rules:['A member with a conflict gets no access and is replaced'],next:'Members can open the application'}});
+ L.push({id:'rt',ph:'Committee review',t:(typeof o.n.ati==='number'?'Rate ':'Rate against ')+sn,a:'rc',n:{does:['Each member rates every benchmark on their own and finalises'],need:{h:'How to rate',items:TOOL.concat(['Recommendation: Approve or Deny'])},stds:o.std.ati,rules:['All benchmarks must be rated before finalising','Members do not see each other\'s marks until they finalise'],next:'RHEMIS puts all marks side by side for the DM'}});
+ L.push({id:'iv',ph:'Committee review',t:'Interview the applicant (optional)',a:'ana',k:'opt',n:{does:['If needed, schedule an interview (date, time, venue or link); the applicant confirms','Record the minutes, or cancel with a reason'],need:{h:'Purpose',items:['Clarify the concept, ownership, plans and finances']},next:'Minutes are attached to the case'}});
+ L.push({id:'rp',ph:'Committee review',t:'Write the ATI decision report',a:'dm',n:{does:['See every member\'s mark per benchmark, the averages and the Approve / Deny count','Write the report: recommended outcome, findings and reason'],rules:['Only possible once every member has finalised','RHEMIS never picks the outcome'],next:'Every committee member is asked to sign it'}});
+ L.push({id:'so',ph:'Committee review',t:'All members sign off the report?',a:'rc',k:'dec',go:'all signed',n:{does:['Each member signs, or declines with a comment'],next:'All signed: the HOD. Someone declined: the DM revises'},br:{t:'DM revises the report',a:'dm',k:'opt',lab:'declined',back:'rp',n:{does:['Revise using the comments; every member signs again'],next:'Back to sign-off'}}});
+ approvals(L,'DM revises; members sign again',['Answer the comment and revise the report','Every committee member signs it again','The case starts again at the HOD']);
+ const dgn=L[L.length-1];dgn.ph='Decision';dgn.n={does:['Approve or deny with a reason, preview the letter and confirm','Or return to the DM'],rules:['If the DG disagrees with the report, the reason must say why','On confirmation the decision and letter appear immediately in the HLI portal; no one else has to send it'],need:{h:'What approval allows',items:o.after.ati},next:'Approved: ATI valid 12 months from today. Denied: the applicant may appeal'};
+ const out=[
+  {t:'ATI approved · valid 12 months',c:'ok',n:{does:o.after.ati},f:[{t:'Request one extension (up to 12 months)',a:'rep',k:'opt',n:{does:['Before the ATI expires, ask for 1–12 more months with a progress report'],rules:['Only once, and only before an accreditation application is submitted']}},{t:'Recommend the extension',a:'ana',n:{does:['Review the progress report and recommend']}},{t:'Approve the extension?',a:'hod',k:'dec',n:{does:['Approve (possibly fewer months) or reject with a reason'],next:'Approved: new expiry date and letter'}}]},
+  {t:'Denied · may appeal',c:'no',n:{does:['Appeal within 30 working days','Or reapply once the gaps are fixed']},f:[{t:'Appeal within 30 working days',a:'rep',k:'opt',n:{does:['Submit the grounds for appeal'],rules:['One appeal per decision; the decision is on hold while it is open']}},{t:'Record the appeal outcome',a:'dg',k:'dec',n:{does:['Upheld or dismissed, with a reason'],next:'Upheld: the DM reworks the report'}},{t:'Upheld: back to step @rp',a:'dm',k:'ref',ref:'rp'}]}];
+ return {L,out};
+}
+function approvals(L,rvText,rvDoes){
+ L.push({id:'ho',ph:'Approval',t:'HOD: forward to the DDG?',a:'hod',k:'dec',go:'forward',n:{does:['Read the report and the evidence','Forward, or return to the DM with a reason'],rules:['A person cannot approve twice on the same case'],next:'Forward: the DDG'},br:{t:rvText,a:'dm',k:'opt',lab:'return',back:'ho',n:{does:rvDoes,next:'Back to the HOD'}}});
+ L.push({id:'dd',ph:'Approval',t:'DDG: forward to the DG?',a:'ddg',k:'dec',go:'forward',n:{does:['Forward, or return to the DM with a reason'],next:'Forward: the DG'},br:{lab:'return',ref:'ho'}});
+ L.push({id:'dg',ph:'Approval',t:'DG decides',a:'dg',k:'dec',go:'decided',n:{does:['Choose the outcome with a reason, preview the letter and confirm','Or return to the DM'],rules:['If the DG disagrees with the report, the reason must say why'],next:'The decision is recorded'},br:{lab:'return',ref:'ho'}});
+}
+function ACC(o,ren){
+ const k=ren?'ren':'acc',prog=o.code==='PROG',cab=o.cabinet&&!ren;
+ const sn=typeof o.n[k]==='number'?o.n[k]+' standards':'the HEC '+o.n[k]+' standards';
+ const L=[];
+ if(ren)L.push({id:'rm',ph:'Apply',t:'Receive the renewal reminder',a:'rep',n:{does:['RHEMIS reminds the HLI rep and the analyst before expiry (times set by the system admin)'],rules:['A reminder never changes the status'],next:'Start the renewal before the expiry date'}});
+ L.push({id:'st',ph:'Apply',t:'Start the '+nm(o)+' '+(ren?'renewal':'accreditation'),a:'rep',n:{does:['Open New application and choose '+o.name+', then '+(ren?'Renewal':'Accreditation')],need:{h:'Conditions to start',items:o.pre[k]},rules:['If a condition is not met, RHEMIS says which one'],next:'A draft with its reference number'}});
+ L.push({id:'ev',ph:'Apply',t:'Self-evaluation and evidence '+(typeof o.n[k]==='number'?'for ':'against ')+sn+(ren?' + previous findings':''),a:'rep',n:{does:['Write the self-evaluation and upload evidence for each standard','Standards marked "where appropriate" can be set Not applicable, with a reason'].concat(ren?['Answer each previous recommendation and condition: what was done, evidence, status']:[]),stds:o.std[k],rules:['At least one file per required standard'].concat(prog&&ren?['Program title, award, level, duration and field cannot be changed']:[]),next:'Ready to submit'}});
+ L.push({id:'sb',ph:'Apply',t:'Sign the declarations, pay and submit',a:'rep',n:{does:['Upload the signed declarations and proof of payment, confirm and submit'].concat(prog&&ren?['If the institution is Independent, there is no fee']:[]),next:ren?'Submitted; the '+nm(o)+' stays accredited until the decision, even after expiry':'Submitted and locked'}});
+ L.push({id:'as',ph:'Intake',t:'Assign an analyst',a:'dm',n:{does:['Pick an analyst from the department who covers this field'],next:'The analyst is notified'}});
+ L.push({id:'cc',ph:'Intake',t:'Payment and documents complete?',a:'ana',k:'dec',go:'yes',n:{does:['Check the payment','Mark each standard Complete or Incomplete, with a reason'],rules:['The analyst sets the due date for missing documents','The 6-month decision target starts when complete'],next:'Complete: the experts are appointed'},br:{t:'Provide the missing documents by the due date',a:'rep',k:'opt',lab:'no',back:'cc',n:{does:['Update only the flagged standards and resubmit'],next:'The analyst checks again'}}});
+ L.push({id:'ap',ph:'Expert review',t:'Appoint the Expert Review Committee and its lead',a:'dm',n:{does:['Choose external experts (at least 3) and name one as ERC lead','Each expert accepts and declares any conflict of interest'],rules:['Experts only see cases they are assigned to'],next:'The experts can open the application'}});
+ L.push({id:'dr',ph:'Expert review',t:(typeof o.n[k]==='number'?'Rate ':'Rate against ')+sn,a:'erc',n:{does:['Each expert reviews the application and rates every benchmark'].concat(ren?['They also check the response to previous findings']:[]),need:{h:'How to rate',items:TOOL},stds:o.std[k],rules:['If experts need more information, the analyst asks the applicant with a due date'],next:'Marks are combined for the ERC lead'}});
+ L.push({id:'sv',ph:'Expert review',t:'Schedule the site visit',a:'ana',n:{does:['Set the dates, agenda, experts and location; the applicant confirms'].concat(o.code==='CAMP'?['The location is the campus address; no virtual visits']:[]),next:'Visit booked'}});
+ L.push({id:'vi',ph:'Expert review',t:o.code==='EC'?'Site visit with inspection checklist; rate every benchmark':'Site visit; rate every benchmark',a:'erc',n:{does:['The experts visit and rate every benchmark','When the visit is done, its status becomes Held'].concat(o.code==='EC'?['Checklist (from the SRS): exam rooms, equipment, security controls, staffing, procedures and records']:[]),rules:['The draft report cannot be sent before the visit is marked held'],next:'The ERC lead drafts the report'}});
+ L.push({id:'ld',ph:'Expert review',t:'Combine the marks and draft the expert report',a:'lead',n:{does:['See every expert\'s marks from the desk review and the visit','Complete the combined assessment tool and the draft report','Submit them to the analyst'],next:'The DM, with the analyst, reviews the draft'}});
+ L.push({id:'qr',ph:'Report and response',t:'DM has questions on the draft?',a:'dm',k:'dec',go:'no',n:{does:['The DM (with the analyst) checks the draft and asks questions linked to standards','As many rounds as needed'],rules:['Sign-off is blocked while a question is open'],next:'No more questions: the ERC lead signs off'},br:{t:'Answer and revise the draft',a:'lead',k:'opt',lab:'yes',back:'qr',n:{does:['Answer each question and upload a revised draft if needed'],next:'Back to the DM'}}});
+ L.push({id:'sg',ph:'Report and response',t:'Sign off the expert report',a:'lead',n:{does:['The ERC lead signs off the report','The signed-off report goes to the HLI rep with a response due date'],next:'The applicant answers the questions raised'}});
+ L.push({id:'rs',ph:'Report and response',t:'Answer the questions in the expert report',a:'rep',n:{does:['Answer all the questions raised','List any factual errors, omissions and commitments, each linked to a standard'],rules:['If nothing arrives by the due date, the analyst may continue without it (with a reason)'],next:'The ERC lead finalises'}});
+ L.push({id:'fn',ph:'Report and response',t:'Finalise the expert report and submit it to the analyst',a:'lead',n:{does:['Upload the final report and assessment tool','Note how each response item was handled','Submit to the analyst'],next:'The analyst prepares the package'}});
+ L.push({id:'pk',ph:'QA Committee',t:'Prepare the package for the QA Committee',a:'ana',n:{does:['Write a summary and attach the final report, the applicant\'s response and the assessment tool','Propose the validity: '+o.val[k]],next:'The DM assigns the QAC'}});
+ L.push({id:'aq',ph:'QA Committee',t:'Assign the QA Committee members',a:'dm',n:{does:['Choose QAC members (subject experts included); each declares any conflict'],next:'Members review the package'}});
+ L.push({id:'qi',ph:'QA Committee',t:'Give a recommendation and risk rating; consolidate into the QAC decision report',a:'qac',n:{does:['Each member records: Accredit, Accredit with conditions, Defer or Deny; a risk rating; proposed conditions or standards to redo; comments','The inputs are consolidated into the QAC decision report: outcome, risk rating, conditions or standards to redo, validity, reason'],need:{h:'Risk rating',items:['Low: good performance','Medium: recommendations to address','High: significant changes required']},rules:['Conditions are required for "Accredit with conditions"; standards to redo are required for "Defer"'],next:'The QAC report goes to the DM'}});
+ L.push({id:'qd',ph:'QA Committee',t:'DM approves the QAC report?',a:'dm',k:'dec',go:'approved',n:{does:['Check the risk rating, conditions or flagged standards, validity and reason','Approve, or ask for correction with comments'],next:'Approved: the HOD'},br:{t:'QAC corrects the report',a:'qac',k:'opt',lab:'correction',back:'qd',n:{does:['The QAC members correct the report using the DM\'s comments'],next:'Back to the DM'}}});
+ approvals(L,'DM sends the QAC report back for correction',['The DM answers the comment and sends the QAC report back to the QAC for correction','The DM approves the corrected report','The case starts again at the HOD']);
+ if(cab)L[L.length-1].go='accredit (defer or deny skip Cabinet)';
+ if(cab)L.push({id:'cb',ph:'Approval',t:'Minister / Cabinet approves? (only if the DG accredited)',a:'cab',k:'dec',go:'approved',n:{does:['The applicant sees "Awaiting final government approval"','The analyst uploads the ministerial brief, then the Cabinet resolution and date'],rules:['Deferrals and denials do not go to Cabinet'],next:'Approved: accreditation starts on the Cabinet date'},br:{t:'QAC corrects with the Cabinet comments',a:'qac',k:'opt',lab:'not approved',back:'qd',n:{does:['The QAC corrects the report using the Cabinet comments','The DM approves it; then HOD, DDG, DG and Cabinet again'],next:'Back to the DM'}}});
+ L.push({id:'is',ph:'Decision',t:'Issue the final decision letter and publish',a:'ana',n:{does:['Send the final decision letter','Accredited: validity '+o.val[k]+'; risk rating saved; each condition to amend opens as a follow-up with a due date','Deferred: list the standards to redo, with a due date','Denied: the 30-working-day appeal window opens','Publish the accredited status (never ratings or reports)'].concat(ren?['If decided before expiry, the new period starts the day after the current expiry']:[]),need:{h:'What accreditation allows',items:o.after[k]},next:'The applicant gets the letter'}});
+ const fa=[];
+ if(ren)fa.push({t:'Confirm the risk flag',a:'hod',k:'opt',n:{does:['Two Low ratings in a row: "Eligible for Independent status"','Two High ratings in a row: "Increased oversight"','The HOD confirms or dismisses each flag'],rules:['Nothing changes until the HOD confirms']}});
+ const fd=[{t:'Resubmit the flagged standards',a:'rep',k:'opt',n:{does:['Only the flagged standards can be edited; resubmit by the due date'],rules:['After the due date the analyst may extend it or close the case']}},{t:'Same experts, or analyst check?',a:'dm',k:'dec',n:{does:['Choose: the same ERC reviews the flagged standards, or the analyst checks them'],next:'Then the QA Committee again'}},{t:'Back to step @aq',a:'dm',k:'ref',ref:'aq'}];
+ const fn=[{t:'Appeal within 30 working days',a:'rep',k:'opt',n:{does:['Submit the grounds for appeal'],rules:['One appeal per decision']}},{t:'Record the appeal outcome',a:'dg',k:'dec',n:{does:['Upheld or dismissed, with a reason'],next:'Upheld: the QAC reworks its report'}},{t:'Upheld: back to step @qi',a:'qac',k:'ref',ref:'qi'}];
+ if(ren)fn.push({t:'Suspend dependants (analyst starts, HOD confirms)',a:'hod',k:'opt',n:{does:['After a denied renewal, the analyst lists the programs, campuses and centres that depend on it','The HOD confirms: they become "Suspended – no new intake" and must send a teach-out plan']}});
+ const out=[{t:'Accredited · '+o.val[k].split(',')[0],c:'ok',n:{does:o.after[k]},f:fa},{t:'Deferred · redo flagged standards',c:'warn',n:{does:['Only the flagged standards are redone','The same case continues']},f:fd},{t:'Denied · may appeal',c:'no',n:{does:['Appeal within 30 working days']},f:fn}];
+ return {L,out};
+}
+
+/* ---------- layout ---------- */
+const MX=330,MW=320,BH=58,DW=240,DH=84,BX=700,BRW=250,GX=532,PH=22,GAP=30,W=900;
+function wrap(t,max){const w=t.split(' '),R=[];let c='';for(const x of w){if((c+' '+x).trim().length>max&&c){R.push(c);c=x}else c=(c+' '+x).trim()}if(c)R.push(c);return R}
+function txt(x,y,t,max,cls){const R=wrap(t,max).slice(0,3),y0=y-(R.length-1)*8+4;return `<text class="${cls||''}" text-anchor="middle">${R.map((l,i)=>`<tspan x="${x}" y="${y0+i*16}">${esc(l)}</tspan>`).join('')}</text>`}
+function pill(x,y,a){const [n,g]=A[a];const w=Math.max(70,n.length*7+20);return `<g class="pill"><rect x="${x-w/2}" y="${y}" width="${w}" height="${PH}" rx="11" style="fill:${GCOL[g]}"/><text x="${x}" y="${y+15}" text-anchor="middle">${esc(n)}</text></g>`}
+function shape(x,y,k,w,h){if(k==='dec')return `<polygon points="${x-w/2},${y} ${x},${y-h/2} ${x+w/2},${y} ${x},${y+h/2}"/>`;return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="10"/>`}
+let NODES={};
+function draw(spec){
+ NODES={};const {L,out}=spec;let s='',e='',y=36;const pos={},num={};
+ L.forEach((n,i)=>{num[n.id]=i+1});
+ const ref=t=>t.replace(/@(\w+)/g,(m,id)=>num[id]||'');
+ const phases=[];
+ L.forEach((n,i)=>{
+  const dec=n.k==='dec',h=dec?DH:BH,w=dec?DW:MW,cy=y+h/2;pos[n.id]={y:cy,h,w,dec};
+  if(!phases.length||phases[phases.length-1].n!==n.ph)phases.push({n:n.ph,y0:y-14});phases[phases.length-1].y1=cy+h/2+PH+14;
+  NODES['m'+n.id]=n;
+  s+=`<g class="nd k-${n.k||'step'}" data-n="m${n.id}" tabindex="0" role="button" aria-label="Step ${i+1}: ${esc(n.t)}">${shape(MX,cy,n.k,w,h)}<circle cx="${MX-w/2+(dec?w/2-0:0)}" cy="${dec?cy-h/2-2:cy-h/2}" r="13" class="num"/><text x="${MX-w/2+(dec?w/2:0)}" y="${(dec?cy-h/2-2:cy-h/2)+4}" text-anchor="middle" class="numt">${i+1}</text>${txt(MX,cy,n.t,dec?24:38)}</g>`;
+  s+=pill(MX,cy+h/2+6,n.a);
+  const yb=cy+h/2+6+PH;
+  if(i<L.length-1){const ny=yb+GAP;e+=`<path d="M${MX} ${yb+2}V${ny}" class="ed" marker-end="url(#ar)"/>`;if(n.go)e+=`<text x="${MX+10}" y="${yb+13}" class="el">${esc(n.go)}</text>`;y=ny}else y=yb+GAP;
+  if(n.br&&!n.br.ref){const b=n.br;NODES['b'+n.id]=b;const bh=BH;pos['b'+n.id]={y:cy};
+   s+=`<g class="nd k-opt" data-n="b${n.id}" tabindex="0" role="button" aria-label="${esc(b.t)}">${shape(BX,cy,'opt',BRW,bh)}${txt(BX,cy,b.t,32)}</g>`+pill(BX,cy+bh/2+6,b.a);
+   e+=`<path d="M${MX+w/2} ${cy}H${BX-BRW/2}" class="ed" marker-end="url(#ar)"/><text x="${(MX+w/2+BX-BRW/2)/2}" y="${cy-7}" class="el" text-anchor="middle">${esc(b.lab)}</text>`;
+   b._back=b.back;b._y=cy;b._bh=bh}
+ });
+ // back arrows and refs
+ L.forEach(n=>{const b=n.br;if(!b)return;const cy=pos[n.id].y;
+  if(b.ref){const t=L.find(x=>x.id===b.ref);const ty=pos[t.id].y+BH/2+6+PH;e+=`<path d="M${MX+pos[n.id].w/2} ${cy}H${BX}V${ty+2}" class="ed dsh" marker-end="url(#ar)"/><text x="${(MX+pos[n.id].w/2+BX)/2}" y="${cy-7}" class="el" text-anchor="middle">${esc(b.lab)}</text>`;return}
+  const T=pos[b.back];
+  if(b.back===n.id){const dx=MX+(DW/2)*(1-18/(DH/2));e+=`<path d="M${BX-BRW/2} ${cy+18}H${dx+2}" class="ed dsh" marker-end="url(#ar)"/><text x="${(dx+BX-BRW/2)/2}" y="${cy+33}" class="el" text-anchor="middle">back</text>`;return}
+  const ty=T.y-(T.dec?26:14);const tx=T.dec?MX+(DW/2)*(1-26/(DH/2)):MX+MW/2;
+  e+=`<path d="M${BX-BRW/2} ${cy+18}H${GX}V${ty}H${tx}" class="ed dsh" marker-end="url(#ar)"/>`});
+ // outcomes
+ const oc=out.length===3?[200,450,700]:[250,620],OW=out.length===3?220:250;
+ const isY=y-GAP;let oy=y+26;
+ e+=`<path d="M${MX} ${isY+2}V${isY+16}" class="ed"/><path d="M${oc[0]} ${isY+16}H${oc[oc.length-1]}" class="ed"/>`;
+ let maxY=oy;
+ out.forEach((o,j)=>{const x=oc[j];e+=`<path d="M${x} ${isY+16}V${oy-2}" class="ed" marker-end="url(#ar)"/>`;
+  NODES['o'+j]={t:o.t,a:null,n:o.n};
+  s+=`<g class="nd k-${o.c}" data-n="o${j}" tabindex="0" role="button" aria-label="${esc(o.t)}"><rect x="${x-OW/2}" y="${oy}" width="${OW}" height="48" rx="24"/>${txt(x,oy+24,o.t,28,'b')}</g>`;
+  let fy=oy+48;
+  o.f.forEach((f,q)=>{const ny=fy+26;e+=`<path d="M${x} ${fy+2}V${ny}" class="ed" marker-end="url(#ar)"/>`;
+   const t=ref(f.t);
+   if(f.k==='ref'){s+=`<g class="goto" data-to="${f.ref}" tabindex="0" role="button" aria-label="${esc(t)}"><rect x="${x-OW/2+10}" y="${ny}" width="${OW-20}" height="34" rx="17"/><text x="${x}" y="${ny+22}" text-anchor="middle">↩ ${esc(t)}</text></g>`;fy=ny+34;return}
+   const dec=f.k==='dec',h=dec?70:52,ww=dec?OW:OW;NODES['f'+j+q]=f;
+   s+=`<g class="nd k-${f.k||'step'}" data-n="f${j}${q}" tabindex="0" role="button" aria-label="${esc(t)}">${shape(x,ny+h/2,f.k,ww,h)}${txt(x,ny+h/2,t,dec?22:28)}</g>`+pill(x,ny+h+6,f.a);
+   fy=ny+h+6+PH});
+  maxY=Math.max(maxY,fy)});
+ phases[phases.length-1].y1=maxY+10;
+ let bands='';phases.forEach((p,i)=>{bands+=`<rect x="0" y="${p.y0}" width="${W}" height="${p.y1-p.y0}" class="band ${i%2?'b2':'b1'}"/><text x="14" y="${p.y0+20}" class="phn">${esc(p.n)}</text>`});
+ const H=maxY+30;
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Flowchart"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>${bands}${e}${s}</svg>`;
+}
+
+/* ---------- page ---------- */
+const STAGES=[['ati','ATI'],['acc','Accreditation'],['ren','Renewal']];
+let cur={o:'institution',s:'ati'},spec=null;
+const $=id=>document.getElementById(id);
+function render(){
+ const o=O[cur.o];spec=cur.s==='ati'?ATI(o):ACC(o,cur.s==='ren');
+ $('objs').innerHTML=Object.keys(O).map(k=>`<button data-o="${k}" aria-pressed="${k===cur.o}">${esc(O[k].name)}</button>`).join('');
+ $('stages').innerHTML=STAGES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===cur.s}">${esc(n)}</button>`).join('');
+ $('ttl').textContent=o.name+' · '+STAGES.find(x=>x[0]===cur.s)[1];
+ const f=[['Outcome',cur.s==='ati'?'Approve or Deny':'Accredit (with or without conditions), Defer or Deny'],['Decision target',cur.s==='ati'?'2 months from a complete application':'6 months from a complete application'],['Valid for',cur.s==='ati'?'12 months, one extension up to 12':o.val[cur.s]]];
+ $('facts').innerHTML=f.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
+ $('chart').innerHTML=draw(spec);hide();
+}
+const list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+let openEl=null;
+function show(el){
+ const n=NODES[el.dataset.n];if(!n||!n.n)return;const t=n.n;
+ let h=`<div class="ph1">${n.a?`<span class="chip" style="background:${GCOL[A[n.a][1]]}">${esc(A[n.a][0])}</span>`:''}<button class="x" id="px" aria-label="Close">×</button></div><h3>${esc(n.t.replace(/@\w+/g,''))}</h3>`;
+ if(t.does)h+=`<h4>What happens</h4>${list(t.does)}`;
+ if(t.need)h+=`<h4>${esc(t.need.h)}</h4>${list(t.need.items)}`;
+ if(t.stds)h+=`<h4>Documents needed, by standard</h4>`+t.stds.map(([a,b])=>`<details><summary>${esc(a)}</summary>${list(b)}</details>`).join('');
+ if(t.rules)h+=`<h4>Good to know</h4>${list(t.rules)}`;
+ if(t.next)h+=`<h4>Next</h4><p class="res">${esc(t.next)}</p>`;
+ const p=$('pop');p.innerHTML=h;p.hidden=false;
+ document.querySelectorAll('.nd.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');openEl=el;
+ const r=el.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight,vw=innerWidth,vh=innerHeight;
+ if(vw<700){p.classList.add('sheet');p.style.left='';p.style.top=''}
+ else{p.classList.remove('sheet');let x=r.right+12;if(x+pw>vw-12)x=r.left-pw-12;if(x<12)x=Math.max(12,vw-pw-12);let yy=r.top;if(yy+ph>vh-12)yy=vh-ph-12;if(yy<12)yy=12;p.style.left=x+'px';p.style.top=yy+'px'}
+ $('px').focus({preventScroll:true});
+}
+function hide(){$('pop').hidden=true;document.querySelectorAll('.nd.on').forEach(x=>x.classList.remove('on'));openEl=null}
+function setHash(){try{history.replaceState(null,'','#'+cur.o+'-'+cur.s)}catch(_){}}
+function jump(id){const g=document.querySelector(`.nd[data-n="m${id}"]`);if(g){g.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>show(g),400)}}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,g.nd,g.goto');
+ if(!b){if(!e.target.closest('#pop'))hide();return}
+ if(b.id==='px')return hide();
+ if(b.dataset.o){cur.o=b.dataset.o;setHash();render();return}
+ if(b.dataset.s){cur.s=b.dataset.s;setHash();render();return}
+ if(b.dataset.to){hide();jump(b.dataset.to);return}
+ if(b.classList.contains('nd'))openEl===b?hide():show(b);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')return hide();
+ const g=e.target.closest&&e.target.closest('g.nd,g.goto');
+ if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dataset.to?jump(g.dataset.to):show(g)}
+});
+addEventListener('resize',hide);
+document.addEventListener('scroll',e=>{if(e.target instanceof Element&&e.target.closest('#pop'))return;if(!$('pop').hidden&&innerWidth>=700)hide()},true);
+function fromHash(){const h=location.hash.slice(1).split('-');if(O[h[0]])cur.o=h[0];if(['ati','acc','ren'].includes(h[1]))cur.s=h[1];render()}
+addEventListener('hashchange',fromHash);
+fromHash();
+
+}
+</script>
+</body>
+</html>
